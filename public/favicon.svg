@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="da-fav-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#252525" />
+      <stop offset="100%" stop-color="#1E1E1E" />
+    </linearGradient>
+    <linearGradient id="da-fav-orange" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9E44" />
+      <stop offset="100%" stop-color="#FF6B00" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#da-fav-bg)" />
+  <path
+    d="M12.5 22C16.5 13.2 25.2 7.8 35 8.5C44.8 9.2 52.5 15.8 55 25"
+    stroke="url(#da-fav-orange)"
+    stroke-width="3.6"
+    stroke-linecap="round"
+  />
+  <path
+    d="M51.5 42C47.5 50.8 38.8 56.2 29 55.5C19.2 54.8 11.5 48.2 9 39"
+    stroke="url(#da-fav-orange)"
+    stroke-width="3.6"
+    stroke-linecap="round"
+  />
+  <path
+    d="M19 17.5C19 16.6716 19.6716 16 20.5 16H32.5C42 16 48 22.4 48 32C48 41.6 42 48 32.5 48H20.5C19.6716 48 19 47.3284 19 46.5V17.5Z"
+    fill="#1E1E1E"
+    stroke="#FFFFFF"
+    stroke-width="3.8"
+    stroke-linejoin="round"
+  />
+  <path d="M29 27.5L25 32L29 36.5" stroke="#FF8C32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M35 26L31.5 38" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+  <path d="M37.5 27.5L41.5 32L37.5 36.5" stroke="#FF8C32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

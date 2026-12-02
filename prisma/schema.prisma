@@ -1,0 +1,584 @@
+// Prisma Schema for CodeYourWay
+// Database: Neon PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  USER
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum Verdict {
+  ACCEPTED
+  WRONG_ANSWER
+  COMPILATION_ERROR
+  RUNTIME_ERROR
+  TIME_LIMIT_EXCEEDED
+  MEMORY_LIMIT_EXCEEDED
+  INTERNAL_ERROR
+  PENDING
+}
+
+enum ContestStatus {
+  UPCOMING
+  LIVE
+  ENDED
+}
+
+enum ContestType {
+  PRACTICE
+  WEEKLY
+  MONTHLY
+  UNIVERSITY
+  HIRING_CHALLENGE
+  RATED
+  MOCK_ASSESSMENT
+}
+
+// 1. Users
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  username     String        @unique
+  passwordHash String
+  role         Role          @default(USER)
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  profile      UserProfile?
+  sessions     Session[]
+  submissions  Submission[]
+  contestParts ContestParticipant[]
+  enrollments  Enrollment[]
+  bookmarks    Bookmark[]
+  discussions  Discussion[]
+  comments     Comment[]
+  notifications Notification[]
+  auditLogs    AuditLog[]
+  activities   UserActivity[]
+  streak       UserStreak?
+  contestReminders ContestReminder[]
+
+  @@index([email])
+  @@index([username])
+  @@index([role])
+}
+
+// 2. UserProfiles
+model UserProfile {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  fullName            String
+  college             String?
+  branch              String?
+  graduationYear      Int?
+  preferredLanguage   String   @default("java")
+  avatarUrl           String?
+  bio                 String?
+  rating              Int      @default(1500)
+  maxRating           Int      @default(1500)
+  globalRank          Int?
+  problemsSolved      Int      @default(0)
+  totalSubmissions    Int      @default(0)
+  acceptedSubmissions Int      @default(0)
+  acceptanceRate      Float    @default(0.0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// 3. Roles and 4. Permissions
+model Permission {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  role        Role
+  createdAt   DateTime @default(now())
+}
+
+// 5. Sessions
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+}
+
+// 6. Problems
+model Problem {
+  id                 String             @id @default(uuid())
+  problemNumber      Int                @unique
+  slug               String             @unique
+  title              String
+  difficulty         Difficulty         @default(EASY)
+  score              Int                @default(100)
+  statement          String             @db.Text
+  inputFormat        String             @db.Text
+  outputFormat       String             @db.Text
+  constraints        String             @db.Text
+  editorial          String?            @db.Text
+  prohibitedKeywords String[]           @default([])
+  companyTags        String[]           @default([])
+  timeLimitMs        Int                @default(2000)
+  memoryLimitMb      Int                @default(256)
+  submissionsCount   Int                @default(0)
+  acceptedCount      Int                @default(0)
+  isPublished        Boolean            @default(true)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  categories         ProblemCategoryMap[]
+  tags               ProblemTagMap[]
+  testCases          TestCase[]
+  submissions        Submission[]
+  contestProblems    ContestProblem[]
+  bookmarks          Bookmark[]
+  discussions        Discussion[]
+  starterCodes       StarterCode[]
+
+  @@index([difficulty])
+  @@index([slug])
+  @@index([problemNumber])
+}
+
+// 7. ProblemCategories
+model ProblemCategory {
+  id          String               @id @default(uuid())
+  name        String               @unique
+  slug        String               @unique
+  description String?
+  createdAt   DateTime             @default(now())
+
+  problems    ProblemCategoryMap[]
+}
+
+model ProblemCategoryMap {
+  problemId  String
+  categoryId String
+
+  problem    Problem         @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  category   ProblemCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([problemId, categoryId])
+}
+
+// 8. ProblemTags
+model ProblemTag {
+  id        String          @id @default(uuid())
+  name      String          @unique
+  slug      String          @unique
+  createdAt DateTime        @default(now())
+
+  problems  ProblemTagMap[]
+}
+
+model ProblemTagMap {
+  problemId String
+  tagId     String
+
+  problem   Problem    @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  tag       ProblemTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([problemId, tagId])
+}
+
+// Starter Code for problems
+model StarterCode {
+  id         String   @id @default(uuid())
+  problemId  String
+  languageId String
+  code       String   @db.Text
+
+  problem    Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([problemId, languageId])
+}
+
+// 9. TestCases
+model TestCase {
+  id             String             @id @default(uuid())
+  problemId      String
+  input          String             @db.Text
+  expectedOutput String             @db.Text
+  explanation    String?            @db.Text
+  isSample       Boolean            @default(false)
+  isHidden       Boolean            @default(true)
+  orderIndex     Int                @default(0)
+  createdAt      DateTime           @default(now())
+
+  problem        Problem            @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  results        SubmissionResult[]
+
+  @@index([problemId, isSample])
+}
+
+// 10. Submissions
+model Submission {
+  id           String             @id @default(uuid())
+  userId       String
+  problemId    String
+  contestId    String?
+  language     String
+  code         String             @db.Text
+  verdict      Verdict            @default(PENDING)
+  score        Int                @default(0)
+  runtimeMs    Int?
+  memoryMb     Float?
+  passedCases  Int                @default(0)
+  totalCases   Int                @default(0)
+  errorMessage String?            @db.Text
+  createdAt    DateTime           @default(now())
+
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem      Problem            @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  contest      Contest?           @relation(fields: [contestId], references: [id], onDelete: SetNull)
+  results      SubmissionResult[]
+
+  @@index([userId])
+  @@index([problemId])
+  @@index([contestId])
+  @@index([verdict])
+}
+
+// 11. SubmissionResults
+model SubmissionResult {
+  id           String     @id @default(uuid())
+  submissionId String
+  testCaseId   String
+  verdict      Verdict
+  actualOutput String?    @db.Text
+  runtimeMs    Int?
+  memoryMb     Float?
+  createdAt    DateTime   @default(now())
+
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  testCase     TestCase   @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+
+  @@index([submissionId])
+}
+
+// 12. ProgrammingLanguages
+model ProgrammingLanguage {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  slug         String   @unique
+  version      String
+  monacoKey    String
+  judge0Id     Int?
+  defaultCode  String   @db.Text
+  isExecutable Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
+
+// 13. Contests
+model Contest {
+  id               String               @id @default(uuid())
+  title            String
+  slug             String               @unique
+  description      String               @db.Text
+  rules            String[]             @default([])
+  instructions     String[]             @default([])
+  notices          String[]             @default([])
+  type             ContestType          @default(RATED)
+  status           ContestStatus        @default(UPCOMING)
+  startTime        DateTime
+  endTime          DateTime
+  durationMinutes  Int
+  isPublished      Boolean              @default(true)
+  externalContestId String?
+  platformName     String               @default("CodeYourWay")
+  platformLogo     String?
+  contestUrl       String?
+  duration         String?
+  timezone         String               @default("UTC")
+  source           String               @default("SYSTEM")
+  isManual         Boolean              @default(false)
+  lastSyncedAt     DateTime?            @default(now())
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  contestProblems  ContestProblem[]
+  participants     ContestParticipant[]
+  submissions      Submission[]
+  leaderboardRows  Leaderboard[]
+  reminders        ContestReminder[]
+
+  @@unique([platformName, externalContestId])
+  @@index([platformName])
+  @@index([status])
+  @@index([startTime])
+}
+
+// 13b. ContestReminders
+model ContestReminder {
+  id            String   @id @default(uuid())
+  contestId     String
+  userId        String
+  minutesBefore Int      @default(60)
+  isSent        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  contest       Contest  @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([contestId, userId, minutesBefore])
+  @@index([userId])
+  @@index([contestId])
+}
+
+// 14. ContestProblems
+model ContestProblem {
+  id         String   @id @default(uuid())
+  contestId  String
+  problemId  String
+  points     Int      @default(100)
+  orderIndex Int      @default(0)
+
+  contest    Contest  @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  problem    Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([contestId, problemId])
+}
+
+// 15. ContestParticipants
+model ContestParticipant {
+  id             String   @id @default(uuid())
+  contestId      String
+  userId         String
+  registeredAt   DateTime @default(now())
+  solvedProblems Int      @default(0)
+  score          Int      @default(0)
+  penalty        Int      @default(0)
+  rank           Int?
+
+  contest        Contest  @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([contestId, userId])
+  @@index([contestId, score])
+}
+
+// 16. Leaderboards
+model Leaderboard {
+  id             String   @id @default(uuid())
+  contestId      String?
+  category       String   @default("GLOBAL")
+  rank           Int
+  username       String
+  score          Int      @default(0)
+  solvedCount    Int      @default(0)
+  finishTime     String?
+  ratingSnapshot Int      @default(1500)
+  updatedAt      DateTime @updatedAt
+
+  contest        Contest? @relation(fields: [contestId], references: [id], onDelete: Cascade)
+
+  @@index([contestId])
+  @@index([category, rank])
+}
+
+// 17. Courses
+model Course {
+  id             String       @id @default(uuid())
+  title          String
+  slug           String       @unique
+  summary        String       @db.Text
+  description    String       @db.Text
+  instructor     String
+  level          String       @default("Beginner to Intermediate")
+  duration       String       @default("12 Weeks")
+  price          Int          @default(0)
+  originalPrice  Int          @default(2999)
+  discountPct    Int          @default(0)
+  rating         Float        @default(4.9)
+  enrolledCount  Int          @default(0)
+  thumbnailTheme String       @default("orange")
+  badge          String?
+  tags           String[]     @default([])
+  isPublished    Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  lessons        Lesson[]
+  enrollments    Enrollment[]
+}
+
+// 18. Lessons
+model Lesson {
+  id             String   @id @default(uuid())
+  courseId       String
+  chapterNumber  Int      @default(1)
+  chapterTitle   String
+  lessonNumber   Int      @default(1)
+  title          String
+  description    String   @db.Text
+  type           String   @default("video")
+  duration       String   @default("15:00")
+  videoUrl       String?
+  resourcePdf    String?
+  problemRefId   String?
+  createdAt      DateTime @default(now())
+
+  course         Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, chapterNumber])
+}
+
+// 19. Enrollments
+model Enrollment {
+  id           String   @id @default(uuid())
+  userId       String
+  courseId     String
+  progressPct  Int      @default(0)
+  completedLessons String[] @default([])
+  enrolledAt   DateTime @default(now())
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+}
+
+// 20. Bookmarks
+model Bookmark {
+  id        String   @id @default(uuid())
+  userId    String
+  problemId String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, problemId])
+}
+
+// 21. Discussions
+model Discussion {
+  id         String    @id @default(uuid())
+  userId     String
+  problemId  String?
+  title      String
+  category   String    @default("General")
+  content    String    @db.Text
+  upvotes    Int       @default(0)
+  viewsCount Int       @default(0)
+  isPinned   Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem    Problem?  @relation(fields: [problemId], references: [id], onDelete: SetNull)
+  comments   Comment[]
+
+  @@index([category])
+  @@index([problemId])
+}
+
+// 22. Comments
+model Comment {
+  id           String     @id @default(uuid())
+  discussionId String
+  userId       String
+  content      String     @db.Text
+  upvotes      Int        @default(0)
+  createdAt    DateTime   @default(now())
+
+  discussion   Discussion @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([discussionId])
+}
+
+// 23. Notifications
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("info")
+  isRead    Boolean  @default(false)
+  linkUrl   String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+}
+
+// 24. Announcements
+model Announcement {
+  id          String   @id @default(uuid())
+  title       String
+  content     String   @db.Text
+  authorName  String
+  isPublished Boolean  @default(true)
+  priority    String   @default("normal")
+  createdAt   DateTime @default(now())
+}
+
+// 25. AuditLogs
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  action     String
+  targetType String
+  targetId   String?
+  details    String?  @db.Text
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([action])
+  @@index([createdAt])
+}
+
+// 26. UserActivity
+model UserActivity {
+  id          String   @id @default(uuid())
+  userId      String
+  type        String
+  title       String
+  detail      String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// 27. UserStreaks
+model UserStreak {
+  id            String    @id @default(uuid())
+  userId        String    @unique
+  currentStreak Int       @default(0)
+  longestStreak Int       @default(0)
+  lastActiveDay DateTime?
+  updatedAt     DateTime  @updatedAt
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

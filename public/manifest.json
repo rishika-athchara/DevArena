@@ -1,0 +1,23 @@
+{
+  "name": "DevArena — Compete. Code. Conquer.",
+  "short_name": "DevArena",
+  "description": "Your Ultimate Developer Playground. Competitive programming, live contests, online multi-language compiler, and courses.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1E1E1E",
+  "theme_color": "#FF8C32",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/branding/devarena-app-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable any"
+    }
+  ]
+}

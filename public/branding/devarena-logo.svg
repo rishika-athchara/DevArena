@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" fill="none">
+  <defs>
+    <linearGradient id="da-orange-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9E44" />
+      <stop offset="50%" stop-color="#FF8C32" />
+      <stop offset="100%" stop-color="#FF6B00" />
+    </linearGradient>
+    <linearGradient id="da-ring-grad" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8C32" />
+      <stop offset="100%" stop-color="#FF6B00" />
+    </linearGradient>
+  </defs>
+
+  <!-- DevArena Emblem -->
+  <path
+    d="M11.5 21.5C15.5 12.2 24.8 6.5 35 7.2C45.2 7.9 53.5 14.8 56.2 24.5"
+    stroke="url(#da-ring-grad)"
+    stroke-width="3.2"
+    stroke-linecap="round"
+  />
+  <path
+    d="M52.5 42.5C48.5 51.8 39.2 57.5 29 56.8C18.8 56.1 10.5 49.2 7.8 39.5"
+    stroke="url(#da-ring-grad)"
+    stroke-width="3.2"
+    stroke-linecap="round"
+  />
+  <circle cx="8" cy="31" r="2.2" fill="#FF8C32" />
+  <circle cx="56" cy="33" r="2.2" fill="#FF6B00" />
+
+  <path
+    d="M18 16.5C18 15.6716 18.6716 15 19.5 15H33C42.9411 15 49.5 21.8 49.5 32C49.5 42.2 42.9411 49 33 49H19.5C18.6716 49 18 48.3284 18 47.5V16.5Z"
+    fill="#1E1E1E"
+    stroke="#FFFFFF"
+    stroke-width="3.4"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M28.5 27.5L24.5 32L28.5 36.5"
+    stroke="url(#da-orange-grad)"
+    stroke-width="2.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M35 26L31.5 38"
+    stroke="#FFFFFF"
+    stroke-width="2.6"
+    stroke-linecap="round"
+  />
+  <path
+    d="M38 27.5L42 32L38 36.5"
+    stroke="url(#da-orange-grad)"
+    stroke-width="2.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- DevArena Wordmark (Dark Charcoal Background) -->
+  <text x="72" y="39" font-family="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" font-size="28" font-weight="800" letter-spacing="-0.8">
+    <tspan fill="#FFFFFF">Dev</tspan><tspan fill="#FF8C32">Arena</tspan>
+  </text>
+  <text x="73" y="53" font-family="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.8" fill="#B8B8B8">
+    COMPETE. CODE. CONQUER.
+  </text>
+</svg>
